@@ -8,7 +8,6 @@ public class User extends AbstractUser {
     private long userId;
     private String name;
     private String email;
-    private Profile profile;
 
     public User(long userId, String name) {
         this.userId = userId;

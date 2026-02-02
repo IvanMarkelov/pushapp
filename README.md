@@ -26,13 +26,13 @@ training session will use a harder version of the exercise.
 ## Use cases
 ### System
 App system is responsible for evaluating user skills, generating training program,
-notifying user it's time for training, saving user's progress and updating user's
+notifying user it's time for training, saving user's progressInfo and updating user's
 skill progression accordingly.
 
 ### Actors
 #### Primary actors
 **User**: user can start training session, rate their exercises result/difficulty,
-cancel training session, get an evaluation, reset their progress
+cancel training session, get an evaluation, reset their progressInfo
 
 **Admin**: can add new skills, update existing, add/update exercises, edit skill progression system
 
@@ -44,7 +44,7 @@ cancel training session, get an evaluation, reset their progress
 - Cancel training session: Interrupts the session - in this case the results are not saved
 - Input exercise results: after each set of exercises user inputs the number of repetitions into the app to be saved
 - Rate difficulty: user rates difficulty of the exercise, if it's too difficult, the next set will be the same, easier, or more difficult
-- Reset progress: user can wipe out their history and start progressing from the beginning
+- Reset progressInfo: user can wipe out their history and start progressing from the beginning
 
 #### Admin
 - Add new skill: can add new skill into the system, alongside its difficulty levels and exercises
@@ -55,11 +55,11 @@ cancel training session, get an evaluation, reset their progress
 - Edit difficulty levels
 
 #### App
-- Evaluate user: rates user's skill according to difficulty levels and updates user progress
+- Evaluate user: rates user's skill according to difficulty levels and updates user progressInfo
 - Create training session: generates a set of exercises for a user, this set represent the training session
-- Calculate user progress: calculates current user progress, changes exercises or the amount of repetitions according to user's feedback
+- Calculate user progressInfo: calculates current user progressInfo, changes exercises or the amount of repetitions according to user's feedback
 - Notify user: notifies user it's time for a training session if specific time interval has past since the previous session
-- Update progress: during each session receives a feedback from user and uses it to update user's progress
+- Update progressInfo: during each session receives a feedback from user and uses it to update user's progressInfo
 - Level up: updates user's difficulty level if user has passed difficulty threshold for a specific skill
 
 ### Relationships
@@ -84,7 +84,7 @@ The table below shows the association relationship between actors and their use 
   <tr>
     <td>Cancel training session</td>
     <td>Add exercise</td>
-    <td>Calculate user progress</td>
+    <td>Calculate user progressInfo</td>
   </tr>
   <tr>
     <td>Input exercise results</td>
@@ -94,10 +94,10 @@ The table below shows the association relationship between actors and their use 
   <tr>
     <td>Rate difficulty</td>
     <td>Add difficulty</td>
-    <td>Update progress</td>
+    <td>Update progressInfo</td>
   </tr>
   <tr>
-    <td>Reset progress</td>
+    <td>Reset progressInfo</td>
     <td>Edit difficulty</td>
     <td>Level up</td>
   </tr>
@@ -107,17 +107,17 @@ The table below shows the association relationship between actors and their use 
 Actions that are best represented using “include” relationships in the use case diagram
 - Get evaluation includes:
   - Evaluate user: The system gets information about user's skill level
-  - Calculate user progress: The system calculates what the next exercise is going to be, what's the difficulty level is going to be used for the next training session
-  - Update progress: The system updates this information in user profile, so it can be used for training generation later
+  - Calculate user progressInfo: The system calculates what the next exercise is going to be, what's the difficulty level is going to be used for the next training session
+  - Update progressInfo: The system updates this information in user profile, so it can be used for training generation later
 - Start training session includes:
   - Create training session: The system generates a set of exercises and the amount of reps user should undertake
   - Input exercise results: User should input the amount of reps they performed, if it differs from the demanded
   - Rate difficulty: User can rate the difficulty after each set, which will reflect on the number of reps set in the next step
-  - Calculate user progress: The system takes recently performed number of reps and decides how many reps are going to be in the next set
-  - Update progress: After each set the system persist that information in the user profile
+  - Calculate user progressInfo: The system takes recently performed number of reps and decides how many reps are going to be in the next set
+  - Update progressInfo: After each set the system persist that information in the user profile
   - Level up (possible can be included into calculation): If the demanded amount of reps was achieved by the user, their level of difficulty will be changed to a higher one
-- Reset progress includes:
-  - Update progress: The system updates the information and sets it to the lowest level of difficulty
+- Reset progressInfo includes:
+  - Update progressInfo: The system updates the information and sets it to the lowest level of difficulty
 
 ### Use case diagram
 The use case diagram of the app
