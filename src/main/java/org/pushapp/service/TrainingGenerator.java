@@ -2,22 +2,21 @@ package org.pushapp.service;
 
 import org.pushapp.model.skill.Exercise;
 import org.pushapp.model.skill.Skill;
-import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.session.EvaluationSession;
+import org.pushapp.model.training.session.TrainingSession;
 import org.pushapp.model.user.User;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class TrainingGenerator {
 
-    // TODO progressManager in trainingGeneratorSeems iffy - look into it
-    private final ProgressManager progressManager;
-
-    public TrainingGenerator(ProgressManager progressManager) {
-        this.progressManager = progressManager;
+    public TrainingSession generateTrainingSession(User user, Map<Exercise, Integer> trainingExercisesWithStartingValues) {
+        return new TrainingSession(user, trainingExercisesWithStartingValues);
     }
 
-    public TrainingSession generateTrainingSession(User user, Set<Skill> skillsToTrain) {
-        Set<Exercise> activeExercises = progressManager.getActiveExercises(user, skillsToTrain);
-        return new TrainingSession(user, activeExercises.stream().toList());
+    public EvaluationSession generateEvaluationSession(User user, Set<Skill> skills) {
+        return new EvaluationSession(user, skills.stream().map(Skill::getExerciseProgram).collect(Collectors.toSet()));
     }
 }

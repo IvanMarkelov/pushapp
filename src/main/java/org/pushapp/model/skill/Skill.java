@@ -4,10 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @AllArgsConstructor
+@Getter
 public class Skill {
 
     private long skillId;
-    @Getter
     private String name;
     private ExerciseProgram exerciseProgram;
 

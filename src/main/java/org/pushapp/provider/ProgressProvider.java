@@ -22,15 +22,21 @@ public class ProgressProvider {
         userProgressMap.get(user).updateExerciseStats(exercise, achievedAmount);
     }
 
-    public void updateActiveExercise(User user, Exercise exercise) {
-        userProgressMap.get(user).updateActiveExerciseForSkill(exercise);
-    }
-
     public ProgressInfo getProgressInfo(User user, Set<Skill> skills) {
         return userProgressMap.get(user).showProgressInfo(skills);
     }
 
     public Set<Exercise> getActiveExercises(User user, Set<Skill> skillsToTrain) {
         return userProgressMap.get(user).getActiveExercises(skillsToTrain);
+    }
+
+    public Map<Exercise, Integer> getActiveExercisesStats(User user, Set<Skill> skills) {
+        Progress progress = userProgressMap.get(user);
+        Set<Exercise> activeExercises = progress.getActiveExercises(skills);
+        Map<Exercise, Integer> exerciseStats = new HashMap<>();
+        for (Exercise exercise : activeExercises) {
+            exerciseStats.put(exercise, progress.getExerciseStats(exercise));
+        }
+        return exerciseStats;
     }
 }

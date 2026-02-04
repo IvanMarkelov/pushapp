@@ -1,14 +1,15 @@
 package org.pushapp.model.training;
 
 import lombok.Getter;
+import org.pushapp.model.skill.Exercise;
 
 @Getter
 public class ExerciseResult {
-    private Long exerciseId;
+    private Exercise exercise;
     private int achievedValue;
 
-    public ExerciseResult(Long exerciseId, int achievedValue) {
-        this.exerciseId = exerciseId;
+    public ExerciseResult(Exercise exercise, int achievedValue) {
+        this.exercise = exercise;
         this.achievedValue = achievedValue;
     }
 }

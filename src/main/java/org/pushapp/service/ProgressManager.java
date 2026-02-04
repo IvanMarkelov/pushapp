@@ -28,17 +28,17 @@ public class ProgressManager {
             Integer achievedAmount = e.getValue();
             progressProvider.updateExerciseProgress(user, exercise, achievedAmount);
         }
-
-        for (Exercise ex : result.getExercisesToLevelUp()) {
-            progressProvider.updateActiveExercise(user, ex);
-        }
     }
 
     public ProgressInfo viewProgress(User user, Set<Skill> skills) {
         return progressProvider.getProgressInfo(user, skills);
     }
 
-    public Set<Exercise> getActiveExercises(User user, Set<Skill> skillsToTrain) {
-        return progressProvider.getActiveExercises(user, skillsToTrain);
+    public Set<Exercise> getActiveExercises(User user, Set<Skill> skills) {
+        return progressProvider.getActiveExercises(user, skills);
+    }
+
+    public Map<Exercise, Integer> getActiveExercisesStats(User user, Set<Skill> skills) {
+        return progressProvider.getActiveExercisesStats(user, skills);
     }
 }

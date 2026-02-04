@@ -1,10 +1,14 @@
 package org.pushapp.service;
 
+import org.pushapp.model.skill.Exercise;
 import org.pushapp.model.skill.Skill;
+import org.pushapp.model.training.session.EvaluationSession;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.session.Session;
+import org.pushapp.model.training.session.TrainingSession;
 import org.pushapp.model.user.User;
 
+import java.util.Map;
 import java.util.Set;
 
 public class TrainingService {
@@ -17,11 +21,15 @@ public class TrainingService {
         this.generator = generator;
     }
 
-    public TrainingSession generateTrainingSession(User user, Set<Skill> skillsToTrain) {
-        return generator.generateTrainingSession(user, skillsToTrain);
+    public TrainingSession generateTrainingSession(User user, Map<Exercise, Integer> activeExercisesStats) {
+        return generator.generateTrainingSession(user, activeExercisesStats);
     }
 
-    public TrainingResult submitTrainingSession(TrainingSession trainingSession) {
+    public TrainingResult submitTrainingSession(Session trainingSession) {
         return evaluator.evaluate(trainingSession);
+    }
+
+    public EvaluationSession generateEvaluationSession(User user, Set<Skill> skills) {
+        return generator.generateEvaluationSession(user, skills);
     }
 }

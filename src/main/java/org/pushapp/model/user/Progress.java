@@ -41,11 +41,27 @@ public class Progress {
     public int getExerciseStats(Exercise exercise) {
         return currentExerciseStats.get(exercise);
     }
-    public void updateExerciseStats(Exercise exercise, int value) {
-        currentExerciseStats.put(exercise, value);
+    public void updateExerciseStats(Exercise exercise, int updatedValue) {
+        // evaluation iffy
+        if (!currentExerciseStats.containsKey(exercise)) {
+            swapActiveExerciseForSkill(exercise);
+        }
+        currentExerciseStats.put(exercise, updatedValue);
+        if (exercise.getGoalValue() <= updatedValue) {
+            updateActiveExerciseForSkill(exercise);
+        }
     }
 
-    public void updateActiveExerciseForSkill(Exercise exercise) {
+    private void swapActiveExerciseForSkill(Exercise exercise) {
+        for (Map.Entry<Skill, Exercise> e : activeExercisesForSkills.entrySet()) {
+            if (e.getKey().getExerciseProgram().getExercises().contains(exercise)) {
+                e.setValue(exercise);
+                break;
+            }
+        }
+    }
+
+    private void updateActiveExerciseForSkill(Exercise exercise) {
         Exercise nextExerciseInProgression = null;
         for (Map.Entry<Skill, Exercise> e : activeExercisesForSkills.entrySet()) {
             if (e.getValue().equals(exercise)) {

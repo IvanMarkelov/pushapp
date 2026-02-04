@@ -1,10 +1,12 @@
 package org.pushapp.model.skill;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.util.List;
 
 @AllArgsConstructor
+@Getter
 public class ExerciseProgram {
 
     private long exerciseProgramId;
@@ -13,6 +15,11 @@ public class ExerciseProgram {
     public Exercise getBeginnerExercise() {
         if (exercises.isEmpty()) throw new RuntimeException("List of exercises should not be empty!");
         return exercises.get(0);
+    }
+
+    public Exercise getMasterExercise() {
+        if (exercises.isEmpty()) throw new RuntimeException("List of exercises should not be empty!");
+        return exercises.get(exercises.size() - 1);
     }
 
     public Exercise getNextExercise(Exercise exercise) {

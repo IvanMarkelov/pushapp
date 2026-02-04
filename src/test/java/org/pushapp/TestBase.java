@@ -26,7 +26,7 @@ public class TestBase {
     public void setup() {
         ProgressProvider progressProvider = new ProgressProvider();
         ProgressManager progressManager = new ProgressManager(progressProvider);
-        TrainingService trainingService = new TrainingService(new TrainingEvaluator(), new TrainingGenerator(progressManager));
+        TrainingService trainingService = new TrainingService(new TrainingEvaluator(), new TrainingGenerator());
         pushAppSystem = new PushAppSystem(progressManager, trainingService);
 
 //        Exercise wallPushUps = new PhysicalExercise(1,
