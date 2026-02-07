@@ -1,26 +1,24 @@
 package org.pushapp.model.skill;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-@AllArgsConstructor
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 public class Skill {
 
-    private long skillId;
-    private String name;
-    private ExerciseProgram exerciseProgram;
+    private final String skillId;
+    private final String name;
+    private final List<Exercise> exercises;
 
-
-    public Exercise getBeginnerExercise() {
-        return exerciseProgram.getBeginnerExercise();
+    public Skill(String skillId, String name) {
+        this.skillId = skillId;
+        this.name = name;
+        exercises = new ArrayList<>();
     }
 
-    public Exercise getNextExerciseInProgression(Exercise exercise) {
-        return exerciseProgram.getNextExercise(exercise);
-    }
-
-    public Exercise getPreviousExerciseInProgression(Exercise exercise) {
-        return exerciseProgram.getPreviousExercise(exercise);
+    public void addExercises(List<Exercise> exercisesToAdd) {
+        exercises.addAll(exercisesToAdd);
     }
 }

@@ -2,7 +2,6 @@ package org.pushapp;
 
 import org.junit.jupiter.api.Test;
 import org.pushapp.model.skill.Exercise;
-import org.pushapp.model.skill.ExerciseProgram;
 import org.pushapp.model.training.ExerciseResult;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.session.EvaluationSession;
@@ -49,7 +48,7 @@ public class UserTests extends TestBase {
         Map<String, Integer> exerciseStats = progressInfo.getExerciseStats();
 
         assertEquals(10, exerciseStats.get("Wall Push-ups"));
-        assertEquals(32, exerciseStats.get("assistedHoldOnBars"));
+        assertEquals(32, exerciseStats.get("Assisted Hold On Bars"));
     }
 
     @Test
@@ -65,52 +64,57 @@ public class UserTests extends TestBase {
 
         Map<String, Integer> exerciseStats = progressInfo.getExerciseStats();
         assertTrue(exerciseStats.containsKey("Knee Push-ups"));
-        assertEquals(53, exerciseStats.get("assistedHoldOnBars"));
+        assertEquals(53, exerciseStats.get("Assisted Hold On Bars"));
     }
 
     @Test
     public void when_userRequestedEvaluation_then_correctlyEvaluateSessionResults() {
         EvaluationSession evaluationSession = pushAppSystem.createEvaluationSession(user, skillsToTrain);
-        for (ExerciseProgram ep : evaluationSession.getExerciseProgram()) {
-            Exercise currentExercise = ep.getMasterExercise();
+        for (List<Exercise> ep : evaluationSession.getExerciseProgressions()) {
             int achievedReps = 7;
-            int minRepsNeeded = currentExercise.getMinimalValue();
-            while (!currentExercise.equals(ep.getBeginnerExercise()) && minRepsNeeded > achievedReps) {
-                currentExercise = ep.getPreviousExercise(currentExercise);
-                achievedReps++;
-                minRepsNeeded = currentExercise.getMinimalValue();
+            for (int i = ep.size() - 1; i >= 0; i--) {
+                Exercise currentExercise = ep.get(i);
+                int minRepsNeeded = currentExercise.getMinimalValue();
+                if (i != 0 && minRepsNeeded > achievedReps) {
+                    achievedReps++;
+                } else {
+                    ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
+                    evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
+                    break;
+                }
             }
-            ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
-            evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
         }
-        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, evaluationSession);
+        TrainingResult trainingResult = pushAppSystem.processEvaluationSessionResults(user, evaluationSession);
         ProgressInfo progressInfo = pushAppSystem.viewProgress(user, skillsToTrain);
 
         Map<String, Integer> exerciseStats = progressInfo.getExerciseStats();
         assertEquals(8, exerciseStats.get("Knee Push-ups"));
-        assertEquals(8, exerciseStats.get("assistedDips"));
+        assertEquals(8, exerciseStats.get("Assisted Dips"));
         System.out.println(progressInfo);
     }
     @Test
     public void when_userRequestedEvaluationAndResultsAreBellowMinimal_then_assignBeginnerExercises() {
         EvaluationSession evaluationSession = pushAppSystem.createEvaluationSession(user, skillsToTrain);
-        for (ExerciseProgram ep : evaluationSession.getExerciseProgram()) {
-            Exercise currentExercise = ep.getMasterExercise();
+        for (List<Exercise> ep : evaluationSession.getExerciseProgressions()) {
             int achievedReps = 3;
-            int minRepsNeeded = currentExercise.getMinimalValue();
-            while (!currentExercise.equals(ep.getBeginnerExercise()) && minRepsNeeded > achievedReps) {
-                currentExercise = ep.getPreviousExercise(currentExercise);
+            for (int i = ep.size() - 1; i >= 0; i--) {
+                Exercise currentExercise = ep.get(i);
                 achievedReps++;
-                minRepsNeeded = currentExercise.getMinimalValue();
+                int minRepsNeeded = currentExercise.getMinimalValue();
+                if (i != 0 && minRepsNeeded > achievedReps) {
+                    achievedReps++;
+                } else {
+                    ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
+                    evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
+                    break;
+                }
             }
-            ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
-            evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
         }
         TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, evaluationSession);
         ProgressInfo progressInfo = pushAppSystem.viewProgress(user, skillsToTrain);
         Map<String, Integer> exerciseStats = progressInfo.getExerciseStats();
         assertEquals(8, exerciseStats.get("Wall Push-ups"));
-        assertEquals(30, exerciseStats.get("assistedHoldOnBars"));
+        assertEquals(30, exerciseStats.get("Assisted Hold On Bars"));
         System.out.println(progressInfo);
     }
 }

@@ -1,18 +1,18 @@
 package org.pushapp.model.training.session;
 
 import lombok.Getter;
-import org.pushapp.model.skill.ExerciseProgram;
+import org.pushapp.model.skill.Exercise;
 import org.pushapp.model.user.User;
 
-import java.util.Set;
+import java.util.List;
 
 @Getter
 public class EvaluationSession extends Session {
 
-    private final Set<ExerciseProgram> exerciseProgram;
+    private final List<List<Exercise>> exerciseProgressions;
 
-    public EvaluationSession(User user, Set<ExerciseProgram> exerciseProgram) {
+    public EvaluationSession(User user, List<List<Exercise>> exerciseProgressions) {
         super(user);
-        this.exerciseProgram = exerciseProgram;
+        this.exerciseProgressions = exerciseProgressions;
     }
 }
