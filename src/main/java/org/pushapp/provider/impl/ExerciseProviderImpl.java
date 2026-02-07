@@ -6,7 +6,6 @@ import org.pushapp.model.skill.Skill;
 import org.pushapp.provider.ExerciseProvider;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class ExerciseProviderImpl implements ExerciseProvider {
 
@@ -18,40 +17,51 @@ public class ExerciseProviderImpl implements ExerciseProvider {
     }
 
     @Override
-    public List<Exercise> getBeginnerExercises(Skill skill) {
+    public List<Exercise> getLowestDifficultyExercisesForSkill(Skill skill) {
         List<Exercise> exercises = skillExerciseMap.get(skill);
         return exercises.stream()
-                .filter(ex -> ex.getPrerequisiteExercises() == null)
+                .filter(ex -> ex.getDifficultyOrder() == 1)
                 .toList();
     }
 
     @Override
-    public List<Exercise> getMasterExercises(Skill skill) {
+    public List<Exercise> getHighestDifficultyExercisesForSkill(Skill skill) {
         List<Exercise> exercises = skillExerciseMap.get(skill);
-        Set<Exercise> prerequisites = exercises.stream()
-                .filter(ex -> ex.getPrerequisiteExercises() != null)
-                .flatMap(ex -> ex.getPrerequisiteExercises().stream())
-                .collect(Collectors.toSet());
+        OptionalInt max = exercises.stream()
+                .mapToInt(Exercise::getDifficultyOrder)
+                .max();
+        int maxDifficulty = max.orElse(1);
         return exercises.stream()
-                .filter(ex -> !prerequisites.contains(ex)
-                        && ex.getProgressionType().equals(ProgressionType.MAIN))
+                .filter(ex -> ex.getDifficultyOrder() == maxDifficulty)
                 .toList();
     }
 
     @Override
-    public List<Exercise> getNextExercisesInProgression(Exercise exercise) {
+    public List<Exercise> getHigherDifficultyExercises(Exercise exercise) {
+        int higherDifficulty = exercise.getDifficultyOrder() + 1;
         Skill skill = exercise.getSkill();
         List<Exercise> exercises = skillExerciseMap.get(skill);
         return exercises.stream()
-                .filter(ex -> ex.getPrerequisiteExercises() != null && ex.getPrerequisiteExercises().contains(exercise))
+                .filter(ex -> ex.getDifficultyOrder() == higherDifficulty)
                 .toList();
     }
 
     @Override
-    public List<Exercise> getMainExerciseProgression(Skill skill) {
+    public List<Exercise> getLowerDifficultyExercises(Exercise exercise) {
+        int lowerDifficulty = exercise.getDifficultyOrder() - 1;
+        Skill skill = exercise.getSkill();
+        List<Exercise> exercises = skillExerciseMap.get(skill);
+        return exercises.stream()
+                .filter(ex -> ex.getDifficultyOrder() == lowerDifficulty)
+                .toList();
+    }
+
+    @Override
+    public List<Exercise> getMainExercisesForSkill(Skill skill) {
         return skillExerciseMap.get(skill).stream()
                 .filter(ex -> ex.getProgressionType()
                         .equals(ProgressionType.MAIN))
+                .sorted(Comparator.comparingInt(Exercise::getDifficultyOrder))
                 .toList();
     }
 }

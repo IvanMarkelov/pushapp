@@ -10,11 +10,9 @@ import java.util.List;
 public interface ProgressProvider {
 
 
-    void addExerciseProgress(User user, List<UserExerciseProgress> progress);
-
-    void updateExerciseProgress(User user, List<UserExerciseProgress> progress);
-
+    void addProgress(User user, List<UserExerciseProgress> progress);
+    void updateProgress(User user, List<UserExerciseProgress> progress);
+    void deleteProgressForSkill(User user, List<UserExerciseProgress> progress);
     List<UserExerciseProgress> getExerciseProgress(User user, List<Exercise> exercises);
-
     List<UserExerciseProgress> getProgressOnActiveExercises(User user, List<Skill> exercises);
 }

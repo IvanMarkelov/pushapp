@@ -8,8 +8,9 @@ import java.util.List;
 public interface ExerciseProvider {
 
     void addExercise(Exercise exercise);
-    List<Exercise> getBeginnerExercises(Skill skill);
-    List<Exercise> getMasterExercises(Skill skill);
-    List<Exercise> getNextExercisesInProgression(Exercise exercise);
-    List<Exercise> getMainExerciseProgression(Skill skills);
+    List<Exercise> getLowestDifficultyExercisesForSkill(Skill skill);
+    List<Exercise> getHighestDifficultyExercisesForSkill(Skill skill);
+    List<Exercise> getMainExercisesForSkill(Skill skills);
+    List<Exercise> getLowerDifficultyExercises(Exercise exercise);
+    List<Exercise> getHigherDifficultyExercises(Exercise exercise);
 }

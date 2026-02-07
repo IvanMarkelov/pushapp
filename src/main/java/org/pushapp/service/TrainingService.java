@@ -31,8 +31,4 @@ public class TrainingService {
     public EvaluationSession generateEvaluationSession(User user, List<List<Exercise>> exerciseProgressions) {
         return generator.generateEvaluationSession(user, exerciseProgressions);
     }
-
-    public TrainingResult submitEvaluationSession(Session evaluationSession) {
-        return evaluator.evaluate(evaluationSession);
-    }
 }

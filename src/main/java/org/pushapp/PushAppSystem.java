@@ -41,7 +41,11 @@ public class PushAppSystem {
 
     public TrainingResult processTrainingSessionResults(User user, Session trainingSession) {
         TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSession);
-        progressManager.updateProgress(user, trainingResult);
+        if (trainingSession instanceof TrainingSession) {
+            progressManager.updateProgress(user, trainingResult);
+        } else if (trainingSession instanceof EvaluationSession) {
+            progressManager.addEvaluationResults(user, trainingResult);
+        }
         return trainingResult;
     }
 
@@ -52,11 +56,5 @@ public class PushAppSystem {
     public EvaluationSession createEvaluationSession(User user, List<Skill> skills) {
         List<List<Exercise>> exerciseProgressions = exerciseService.getMainExerciseProgression(skills);
         return trainingService.generateEvaluationSession(user, exerciseProgressions);
-    }
-
-    public TrainingResult processEvaluationSessionResults(User user, Session evaluationSession) {
-        TrainingResult trainingResult = trainingService.submitEvaluationSession(evaluationSession);
-        progressManager.addEvaluationResults(user, trainingResult);
-        return trainingResult;
     }
 }

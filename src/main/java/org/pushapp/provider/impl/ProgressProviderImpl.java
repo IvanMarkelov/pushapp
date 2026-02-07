@@ -13,11 +13,13 @@ public class ProgressProviderImpl implements ProgressProvider {
 
     private final Map<User, Set<UserExerciseProgress>> userExerciseProgress = new HashMap<>();
 
-    public void addExerciseProgress(User user, List<UserExerciseProgress> progress) {
+    @Override
+    public void addProgress(User user, List<UserExerciseProgress> progress) {
         userExerciseProgress.computeIfAbsent(user, (x) -> new HashSet<>()).addAll(progress);
     }
 
-    public void updateExerciseProgress(User user, List<UserExerciseProgress> progress) {
+    @Override
+    public void updateProgress(User user, List<UserExerciseProgress> progress) {
         Map<String, UserExerciseProgress> map = new HashMap<>();
         for (UserExerciseProgress uep : progress) {
             map.put(uep.getExercise().getExerciseId(), uep);
@@ -30,7 +32,12 @@ public class ProgressProviderImpl implements ProgressProvider {
                 uep.setCompleted(map.get(exerciseId).isCompleted());
             }
         }
-        System.out.println();
+    }
+
+    @Override
+    public void deleteProgressForSkill(User user, List<UserExerciseProgress> progress) {
+        Set<Skill> skillsToPurge = progress.stream().map(p -> p.getExercise().getSkill()).collect(Collectors.toSet());
+        userExerciseProgress.get(user).removeIf(uep -> skillsToPurge.contains(uep.getExercise().getSkill()));
     }
 
     @Override
@@ -42,6 +49,7 @@ public class ProgressProviderImpl implements ProgressProvider {
     }
 
 
+    @Override
     public List<UserExerciseProgress> getProgressOnActiveExercises(User user, List<Skill> skills) {
         Set<String> skillIds = skills.stream()
                 .map(Skill::getSkillId)

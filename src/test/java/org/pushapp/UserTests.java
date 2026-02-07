@@ -84,7 +84,7 @@ public class UserTests extends TestBase {
                 }
             }
         }
-        TrainingResult trainingResult = pushAppSystem.processEvaluationSessionResults(user, evaluationSession);
+        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, evaluationSession);
         ProgressInfo progressInfo = pushAppSystem.viewProgress(user, skillsToTrain);
 
         Map<String, Integer> exerciseStats = progressInfo.getExerciseStats();

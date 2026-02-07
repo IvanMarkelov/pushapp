@@ -15,7 +15,7 @@ import java.util.Map;
 
 public class ProgressManager {
 
-    private ProgressProvider progressProvider;
+    private final ProgressProvider progressProvider;
 
     public ProgressManager(ProgressProvider progressProvider) {
         this.progressProvider = progressProvider;
@@ -26,7 +26,7 @@ public class ProgressManager {
         for (Exercise exercise : beginnerExercises) {
             initialUserExerciseProgress.add(new UserExerciseProgress(user, exercise));
         }
-        progressProvider.addExerciseProgress(user, initialUserExerciseProgress);
+        progressProvider.addProgress(user, initialUserExerciseProgress);
     }
 
     public void updateProgress(User user, TrainingResult result) {
@@ -37,14 +37,14 @@ public class ProgressManager {
             updatedExercises.add(new UserExerciseProgress(user, exercise,
                     exercise.getRequiredValue() <= achievedAmount, achievedAmount));
         }
-        progressProvider.updateExerciseProgress(user, updatedExercises);
+        progressProvider.updateProgress(user, updatedExercises);
 
         List<UserExerciseProgress> unlockedExercises = new ArrayList<>();
         for (Exercise unlocked : result.getUnlocked()) {
             unlockedExercises.add(new UserExerciseProgress(user, unlocked));
         }
         if (unlockedExercises.isEmpty()) return;
-        progressProvider.addExerciseProgress(user, unlockedExercises);
+        progressProvider.addProgress(user, unlockedExercises);
     }
 
     public void addEvaluationResults(User user, TrainingResult result) {
@@ -55,7 +55,8 @@ public class ProgressManager {
             updatedExercises.add(new UserExerciseProgress(user, exercise,
                     exercise.getRequiredValue() <= achievedAmount, achievedAmount));
         }
-        progressProvider.addExerciseProgress(user, updatedExercises);
+        progressProvider.deleteProgressForSkill(user, updatedExercises);
+        progressProvider.addProgress(user, updatedExercises);
     }
 
     public ProgressInfo viewProgress(User user, List<Skill> skills) {

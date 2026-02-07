@@ -1,10 +1,12 @@
 package org.pushapp.model.skill;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
 
+@AllArgsConstructor
 @Getter
 public abstract class Exercise {
 
@@ -17,35 +19,7 @@ public abstract class Exercise {
     private RequirementType requirementType;
     private int minimalValue;
     private int requiredValue;
-    @Setter
-    private List<Exercise> prerequisiteExercises;
-
-    public Exercise(String exerciseId, Skill skill,
-                    ProgressionType progressionType,
-                    String title, int setsAmount,
-                    RequirementType requirementType,
-                    int minimalValue, int requiredValue) {
-        this.exerciseId = exerciseId;
-        this.skill = skill;
-        this.progressionType = progressionType;
-        this.title = title;
-        this.setsAmount = setsAmount;
-        this.requirementType = requirementType;
-        this.minimalValue = minimalValue;
-        this.requiredValue = requiredValue;
-    }
-
-    public Exercise(String exerciseId, Skill skill, ProgressionType progressionType, String title, int setsAmount, RequirementType requirementType, int minimalValue, int requiredValue, List<Exercise> prerequisiteExercises) {
-        this.exerciseId = exerciseId;
-        this.skill = skill;
-        this.progressionType = progressionType;
-        this.title = title;
-        this.setsAmount = setsAmount;
-        this.requirementType = requirementType;
-        this.minimalValue = minimalValue;
-        this.requiredValue = requiredValue;
-        this.prerequisiteExercises = prerequisiteExercises;
-    }
+    private int difficultyOrder;
 
     @Override
     public String toString() {
