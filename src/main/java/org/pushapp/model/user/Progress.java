@@ -5,7 +5,7 @@ import lombok.Setter;
 import org.pushapp.model.skill.Exercise;
 
 @Getter
-public class UserExerciseProgress {
+public class Progress {
 
     private User user;
     private Exercise exercise;
@@ -14,13 +14,13 @@ public class UserExerciseProgress {
     @Setter
     private int value;
 
-    public UserExerciseProgress(User user, Exercise exercise) {
+    public Progress(User user, Exercise exercise) {
         this.user = user;
         this.exercise = exercise;
         this.value = exercise.getMinimalValue();
     }
 
-    public UserExerciseProgress(User user, Exercise exercise, boolean completed, int value) {
+    public Progress(User user, Exercise exercise, boolean completed, int value) {
         this.user = user;
         this.exercise = exercise;
         this.completed = completed;
@@ -32,7 +32,7 @@ public class UserExerciseProgress {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
-        UserExerciseProgress that = (UserExerciseProgress) o;
+        Progress that = (Progress) o;
 
         if (!user.equals(that.user)) return false;
         return exercise.equals(that.exercise);

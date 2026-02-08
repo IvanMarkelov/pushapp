@@ -3,9 +3,11 @@ package org.pushapp.service;
 import org.pushapp.model.skill.Exercise;
 import org.pushapp.model.skill.Skill;
 import org.pushapp.provider.ExerciseProvider;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+@Service
 public class ExerciseService {
 
     private final ExerciseProvider exerciseProvider;

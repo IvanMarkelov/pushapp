@@ -21,4 +21,19 @@ public class Skill {
     public void addExercises(List<Exercise> exercisesToAdd) {
         exercises.addAll(exercisesToAdd);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Skill skill = (Skill) o;
+
+        return skillId.equals(skill.skillId);
+    }
+
+    @Override
+    public int hashCode() {
+        return skillId.hashCode();
+    }
 }

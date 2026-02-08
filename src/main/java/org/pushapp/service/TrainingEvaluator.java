@@ -4,12 +4,14 @@ import org.pushapp.model.skill.Exercise;
 import org.pushapp.model.training.ExerciseResult;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.session.Session;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class TrainingEvaluator {
 
     private final ExerciseService exerciseService;

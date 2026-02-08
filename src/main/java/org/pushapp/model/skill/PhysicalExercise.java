@@ -5,13 +5,13 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-public class PsysicalExercise extends Exercise {
+public class PhysicalExercise extends Exercise {
 
     private TrainingGroup trainingGroup;
     private List<MuscleGroup> muscleGroups;
     private boolean isTwoSides;
 
-    public PsysicalExercise(String exerciseId, Skill skill,
+    public PhysicalExercise(String exerciseId, Skill skill,
                             ProgressionType progressionType,
                             String title, String description,
                             int setsAmount, RequirementType requirementType,

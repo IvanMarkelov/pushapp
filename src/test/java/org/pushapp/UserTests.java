@@ -19,7 +19,7 @@ public class UserTests extends TestBase {
 
     @Test
     public void when_userAddedSkillsToLearn_then_profileIsUpdatedWithDefaultSkillLevel() {
-        User newUser = new User(2L, "Steve");
+        User newUser = new User("2", "Steve");
         pushAppSystem.learnNewSkills(newUser, skillsToTrain);
 
         ProgressInfo progressInfo = pushAppSystem.viewProgress(newUser, skillsToTrain);

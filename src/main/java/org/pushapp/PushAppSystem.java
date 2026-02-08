@@ -11,10 +11,12 @@ import org.pushapp.model.user.User;
 import org.pushapp.service.ExerciseService;
 import org.pushapp.service.ProgressManager;
 import org.pushapp.service.TrainingService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class PushAppSystem {
 
     private final ProgressManager progressManager;
@@ -50,7 +52,8 @@ public class PushAppSystem {
     }
 
     public ProgressInfo viewProgress(User user, List<Skill> skills) {
-        return progressManager.viewProgress(user, skills);
+        List<List<Exercise>> exercises = exerciseService.getMainExerciseProgression(skills);
+        return progressManager.viewProgress(user, exercises);
     }
 
     public EvaluationSession createEvaluationSession(User user, List<Skill> skills) {

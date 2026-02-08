@@ -6,10 +6,12 @@ import org.pushapp.model.training.session.EvaluationSession;
 import org.pushapp.model.training.session.Session;
 import org.pushapp.model.training.session.TrainingSession;
 import org.pushapp.model.user.User;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class TrainingService {
 
     TrainingEvaluator evaluator;
