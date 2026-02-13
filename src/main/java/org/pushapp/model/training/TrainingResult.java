@@ -1,7 +1,8 @@
 package org.pushapp.model.training;
 
 import lombok.Getter;
-import org.pushapp.model.skill.Exercise;
+import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.dto.SkillDto;
 
 import java.util.List;
 import java.util.Map;
@@ -9,11 +10,12 @@ import java.util.Map;
 @Getter
 public class TrainingResult {
 
-    private Map<Exercise, Integer> updated;
-    private List<Exercise> unlocked;
+    private List<SkillDto> skills;
+    private Map<ExerciseDto, Integer> updated;
+    private List<ExerciseDto> unlocked;
 
-    public TrainingResult(Map<Exercise, Integer> updated,
-                          List<Exercise> unlocked) {
+    public TrainingResult(Map<ExerciseDto, Integer> updated,
+                          List<ExerciseDto> unlocked) {
         this.updated = updated;
         this.unlocked = unlocked;
     }

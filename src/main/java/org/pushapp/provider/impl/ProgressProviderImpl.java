@@ -1,64 +1,87 @@
 package org.pushapp.provider.impl;
 
-import org.pushapp.model.skill.Exercise;
-import org.pushapp.model.skill.Skill;
-import org.pushapp.model.user.User;
-import org.pushapp.model.user.Progress;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.pushapp.model.entity.AppUser;
+import org.pushapp.model.entity.Exercise;
+import org.pushapp.model.entity.Progress;
+import org.pushapp.model.entity.Skill;
 import org.pushapp.provider.ProgressProvider;
+import org.springframework.stereotype.Repository;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
+@Repository
 public class ProgressProviderImpl implements ProgressProvider {
 
-    private final Map<User, Set<Progress>> userExerciseProgress = new HashMap<>();
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
-    public void addProgress(User user, List<Progress> progress) {
-        userExerciseProgress.computeIfAbsent(user, (x) -> new HashSet<>()).addAll(progress);
+    public List<Progress> getProgressForUser(AppUser user) {
+        Long userId = user.getUserId();
+        return entityManager.createQuery("SELECT p FROM Progress p WHERE p.user.id = ?1", Progress.class)
+                .setParameter(1, userId)
+                .getResultList();
     }
 
     @Override
-    public void updateProgress(User user, List<Progress> progress) {
-        Map<String, Progress> map = new HashMap<>();
-        for (Progress uep : progress) {
-            map.put(uep.getExercise().getExerciseId(), uep);
-        }
-        Set<Progress> progresses = userExerciseProgress.get(user);
-        for (Progress uep : progresses) {
-            String exerciseId = uep.getExercise().getExerciseId();
-            if (map.containsKey(exerciseId)) {
-                uep.setValue(map.get(exerciseId).getValue());
-                uep.setCompleted(map.get(exerciseId).isCompleted());
-            }
-        }
+    public void addProgress(Progress progress) {
+        entityManager.persist(progress);
     }
 
     @Override
-    public void deleteProgressForSkill(User user, List<Progress> progress) {
-        Set<Skill> skillsToPurge = progress.stream().map(p -> p.getExercise().getSkill()).collect(Collectors.toSet());
-        userExerciseProgress.get(user).removeIf(uep -> skillsToPurge.contains(uep.getExercise().getSkill()));
+    public void updateProgress(Progress progress) {
+        entityManager.merge(progress);
     }
 
     @Override
-    public List<Progress> getExerciseProgress(User user, List<Exercise> exercises) {
-        Set<String> exerciseIds = exercises.stream().map(Exercise::getExerciseId).collect(Collectors.toSet());
-        Set<Progress> progresses = userExerciseProgress.get(user);
-        return progresses.stream().filter(uep -> exerciseIds.contains(uep.getExercise().getExerciseId()))
-                .toList();
+    public Progress getProgress(Long progressId) {
+        return entityManager.find(Progress.class, progressId);
+    }
+
+    @Override
+    public void deleteProgressForSkill(AppUser user, Skill skill) {
+        Long userId = user.getUserId();
+        Long skillId = skill.getSkillId();
+        entityManager.createQuery("DELETE FROM Progress p JOIN Exercise e ON p.exercise.id = e.id WHERE p.user.id = ?1 AND e.skill.id = ?2")
+                .setParameter(1, userId)
+                .setParameter(2, skillId)
+                .executeUpdate();
+    }
+
+    @Override
+    public void deleteProgress(Progress progress) {
+        entityManager.remove(progress);
+    }
+
+    @Override
+    public Progress getProgressByUserAndExercise(AppUser user, Exercise exercise) {
+        return entityManager.createQuery("SELECT p FROM Progress p " +
+                        "WHERE p.user.id = ?1 AND p.exercise.id = ?2", Progress.class)
+                .setParameter(1, user.getUserId())
+                .setParameter(2, exercise.getExerciseId())
+                .getSingleResult();
     }
 
 
     @Override
-    public List<Progress> getProgressOnActiveExercises(User user, List<Skill> skills) {
-        Set<String> skillIds = skills.stream()
-                .map(Skill::getSkillId)
-                .collect(Collectors.toSet());
+    public Progress getProgressOnActiveExercises(AppUser user, Skill skill) {
+        return entityManager.createQuery("SELECT p FROM Progress p " +
+                        " JOIN Exercise e ON p.exercise.id = e.id " +
+                        "WHERE p.user.id = ?1 AND e.skill.id = ?2 AND p.completed = FALSE", Progress.class)
+                .setParameter(1, user.getUserId())
+                .setParameter(2, skill.getSkillId())
+                .getSingleResult();
+    }
 
-        Set<Progress> progresses = userExerciseProgress.get(user);
-        return progresses.stream().filter(uep ->
-                        skillIds.contains(uep.getExercise().getSkill().getSkillId())
-                                && !uep.isCompleted())
-                .toList();
+    @Override
+    public List<Progress> getProgressOnSkill(AppUser user, Skill skill) {
+        return entityManager.createQuery("SELECT p FROM Progress p " +
+                        "JOIN Exercise e ON p.exercise.id = e.id " +
+                        "WHERE p.user.id = ?1 AND e.skill.id = ?2", Progress.class)
+                .setParameter(1, user.getUserId())
+                .setParameter(2, skill.getSkillId())
+                .getResultList();
     }
 }

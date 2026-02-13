@@ -1,16 +1,16 @@
 package org.pushapp.provider;
 
-import org.pushapp.model.skill.Exercise;
-import org.pushapp.model.skill.Skill;
+import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.entity.Skill;
+import org.pushapp.model.entity.Exercise;
 
 import java.util.List;
 
 public interface ExerciseProvider {
 
-    void addExercise(Exercise exercise);
-    List<Exercise> getLowestDifficultyExercisesForSkill(Skill skill);
-    List<Exercise> getHighestDifficultyExercisesForSkill(Skill skill);
-    List<Exercise> getMainExercisesForSkill(Skill skills);
-    List<Exercise> getLowerDifficultyExercises(Exercise exercise);
-    List<Exercise> getHigherDifficultyExercises(Exercise exercise);
+    Exercise getExerciseById(Long exerciseId);
+
+    Exercise getLowestDifficultyExerciseForSkill(Skill skill);
+
+    Exercise getHigherDifficultyExercises(Exercise exercise);
 }

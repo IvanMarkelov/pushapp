@@ -1,21 +1,40 @@
 package org.pushapp.provider.impl;
 
-import org.pushapp.model.skill.Skill;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.pushapp.model.entity.Skill;
 import org.pushapp.provider.SkillProvider;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class SkillProviderImpl implements SkillProvider {
 
-    private List<Skill> skills;
-
+    @PersistenceContext
+    private EntityManager entityManager;
     @Override
-    public List<Skill> getAvailableSkills() {
-        return skills;
+    public List<Skill> getAllSkills() {
+        return entityManager.createQuery("SELECT s FROM Skill s", Skill.class).getResultList();
     }
 
     @Override
-    public List<Skill> getAllSkills() {
-        return skills;
+    public void insert(Skill skill) {
+        entityManager.persist(skill);
+    }
+
+    @Override
+    public Skill getSkillById(Long skillId) {
+        return entityManager.find(Skill.class,  skillId);
+    }
+
+    @Override
+    public void delete(Skill skill) {
+        entityManager.remove(skill);
+    }
+
+    @Override
+    public void update(Skill skill) {
+        entityManager.merge(skill);
     }
 }

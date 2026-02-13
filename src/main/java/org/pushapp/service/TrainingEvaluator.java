@@ -1,9 +1,12 @@
 package org.pushapp.service;
 
-import org.pushapp.model.skill.Exercise;
-import org.pushapp.model.training.ExerciseResult;
+import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.dto.SkillDto;
+import org.pushapp.model.evaluation.EvaluationResult;
+import org.pushapp.model.dto.ExerciseResult;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.training.session.Session;
+import org.pushapp.model.evaluation.EvaluationSession;
+import org.pushapp.model.training.TrainingSession;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -20,16 +23,26 @@ public class TrainingEvaluator {
         this.exerciseService = exerciseService;
     }
 
-    public TrainingResult evaluateTrainingSession(Session session) {
-        Map<Exercise, ExerciseResult> results = session.getResults();
-        Map<Exercise, Integer> exercisesToUpdate = new HashMap<>();
-        List<Exercise> exercisesToUnlock = new ArrayList<>();
-        for (Map.Entry<Exercise, ExerciseResult> e : results.entrySet()) {
+    public TrainingResult evaluateTrainingSession(TrainingSession session) {
+        Map<ExerciseDto, ExerciseResult> results = session.getResults();
+        Map<ExerciseDto, Integer> exercisesToUpdate = new HashMap<>();
+        List<ExerciseDto> exercisesToUnlock = new ArrayList<>();
+        for (Map.Entry<ExerciseDto, ExerciseResult> e : results.entrySet()) {
             exercisesToUpdate.put(e.getKey(), e.getValue().getAchievedValue());
             if (e.getValue().getAchievedValue() >= e.getKey().getRequiredValue()) {
-                exercisesToUnlock.addAll(exerciseService.getNextExerciseInProgression(e.getKey()));
+                exercisesToUnlock.add(exerciseService.getNextExerciseInProgression(e.getKey()));
             }
         }
         return new TrainingResult(exercisesToUpdate, exercisesToUnlock);
+    }
+
+    public EvaluationResult evaluateSession(EvaluationSession session) {
+        List<SkillDto> skills = new ArrayList<>();
+        Map<ExerciseDto, ExerciseResult> results = session.getResults();
+        Map<ExerciseDto, Integer> exercisesToUpdate = new HashMap<>();
+        for (Map.Entry<ExerciseDto, ExerciseResult> e : results.entrySet()) {
+            exercisesToUpdate.put(e.getKey(), e.getValue().getAchievedValue());
+        }
+        return new EvaluationResult(List.of(), exercisesToUpdate);
     }
 }

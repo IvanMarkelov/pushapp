@@ -1,15 +1,13 @@
 package org.pushapp.service;
 
-import org.pushapp.model.skill.Exercise;
+import org.pushapp.model.dto.*;
+import org.pushapp.model.evaluation.EvaluationResult;
+import org.pushapp.model.evaluation.UserEvaluationProgram;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.training.session.EvaluationSession;
-import org.pushapp.model.training.session.Session;
-import org.pushapp.model.training.session.TrainingSession;
-import org.pushapp.model.user.User;
+import org.pushapp.model.evaluation.EvaluationSession;
+import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.UserExerciseProgress;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Map;
 
 @Service
 public class TrainingService {
@@ -22,15 +20,19 @@ public class TrainingService {
         this.generator = generator;
     }
 
-    public TrainingSession generateTrainingSession(User user, Map<Exercise, Integer> activeExercisesStats) {
+    public TrainingSession generateTrainingSession(UserDto user, UserExerciseProgress activeExercisesStats) {
         return generator.generateTrainingSession(user, activeExercisesStats);
     }
 
-    public TrainingResult submitTrainingSession(Session trainingSession) {
+    public TrainingResult submitTrainingSession(TrainingSession trainingSession) {
         return evaluator.evaluateTrainingSession(trainingSession);
     }
 
-    public EvaluationSession generateEvaluationSession(User user, List<List<Exercise>> exerciseProgressions) {
+    public EvaluationSession generateEvaluationSession(UserDto user, UserEvaluationProgram exerciseProgressions) {
         return generator.generateEvaluationSession(user, exerciseProgressions);
+    }
+
+    public EvaluationResult submitEvaluationResult(EvaluationSession evaluation) {
+        return evaluator.evaluateSession(evaluation);
     }
 }

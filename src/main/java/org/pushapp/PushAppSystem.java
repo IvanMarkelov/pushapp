@@ -1,63 +1,69 @@
 package org.pushapp;
 
-import org.pushapp.model.skill.Exercise;
-import org.pushapp.model.skill.Skill;
+import org.pushapp.model.dto.*;
+import org.pushapp.model.evaluation.EvaluationResult;
+import org.pushapp.model.evaluation.UserEvaluationProgram;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.training.session.EvaluationSession;
-import org.pushapp.model.training.session.Session;
-import org.pushapp.model.training.session.TrainingSession;
-import org.pushapp.model.user.ProgressInfo;
-import org.pushapp.model.user.User;
+import org.pushapp.model.evaluation.EvaluationSession;
+import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.UserExerciseProgress;
 import org.pushapp.service.ExerciseService;
-import org.pushapp.service.ProgressManager;
+import org.pushapp.service.ProgressService;
 import org.pushapp.service.TrainingService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class PushAppSystem {
 
-    private final ProgressManager progressManager;
+    private final ProgressService progressService;
     private final TrainingService trainingService;
     private final ExerciseService exerciseService;
 
-    public PushAppSystem(ProgressManager progressManager,
+    public PushAppSystem(ProgressService progressService,
                          TrainingService trainingService,
                          ExerciseService exerciseService) {
-        this.progressManager = progressManager;
+        this.progressService = progressService;
         this.trainingService = trainingService;
         this.exerciseService = exerciseService;
     }
 
-    public void learnNewSkills(User user, List<Skill> skills) {
-        List<Exercise> beginnerExercises = exerciseService.getBeginnerExercises(skills);
-        progressManager.addNewSkillsToProgress(user, beginnerExercises);
-    }
-
-    public TrainingSession createTrainingSession(User user, List<Skill> skills) {
-        Map<Exercise, Integer> activeExercisesStats = progressManager.getCurrentUserExercisesForSkills(user, skills);
-        return trainingService.generateTrainingSession(user, activeExercisesStats);
-    }
-
-    public TrainingResult processTrainingSessionResults(User user, Session trainingSession) {
-        TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSession);
-        if (trainingSession instanceof TrainingSession) {
-            progressManager.updateProgress(user, trainingResult);
-        } else if (trainingSession instanceof EvaluationSession) {
-            progressManager.addEvaluationResults(user, trainingResult);
+    public void addSkillsToTrain(UserDto user, List<SkillDto> skills) {
+        List<ExerciseDto> beginnerExercises = new ArrayList<>();
+        for (SkillDto skill : skills) {
+            beginnerExercises.add(exerciseService.getBeginnerExercise(skill));
         }
+        progressService.addNewSkillsToProgress(user, beginnerExercises);
+    }
+
+    public TrainingSession createTrainingSession(UserDto user, List<SkillDto> skills) {
+        UserExerciseProgress progress = progressService.getProgressOnActiveExercises(user, skills);
+        return trainingService.generateTrainingSession(user, progress);
+    }
+
+    public EvaluationSession createEvaluationSession(UserDto user, List<SkillDto> skills) {
+        UserEvaluationProgram evaluationProgram = new UserEvaluationProgram();
+        for (SkillDto skill : skills) {
+            evaluationProgram.addProgression(skill, exerciseService.getExerciseProgression(skill));
+        }
+        return trainingService.generateEvaluationSession(user, evaluationProgram);
+    }
+
+    public TrainingResult processTrainingSessionResults(UserDto user, TrainingSession trainingSession) {
+        TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSession);
+        progressService.updateProgress(user, trainingResult);
         return trainingResult;
     }
 
-    public ProgressInfo viewProgress(User user, List<Skill> skills) {
-        List<List<Exercise>> exercises = exerciseService.getMainExerciseProgression(skills);
-        return progressManager.viewProgress(user, exercises);
+    public EvaluationResult processEvaluationSessionResult(UserDto user, EvaluationSession trainingSession) {
+        EvaluationResult evaluationResult = trainingService.submitEvaluationResult(trainingSession);
+        progressService.addEvaluationResults(user, evaluationResult);
+        return evaluationResult;
     }
 
-    public EvaluationSession createEvaluationSession(User user, List<Skill> skills) {
-        List<List<Exercise>> exerciseProgressions = exerciseService.getMainExerciseProgression(skills);
-        return trainingService.generateEvaluationSession(user, exerciseProgressions);
+    public UserExerciseProgress getProgressForSkills(UserDto user, List<SkillDto> skills) {
+        return progressService.getProgressForSkills(user, skills);
     }
 }
