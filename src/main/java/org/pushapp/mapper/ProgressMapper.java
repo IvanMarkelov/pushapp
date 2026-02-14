@@ -28,11 +28,4 @@ public class ProgressMapper {
 
         return progressDto;
     }
-
-//    public Progress mapDtoToEntity(ProgressDto userDto) {
-//        Progress entity = new Progress();
-//        entity.
-//
-//        return entity;
-//    }
 }

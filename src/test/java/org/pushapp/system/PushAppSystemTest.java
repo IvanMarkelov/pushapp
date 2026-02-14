@@ -2,7 +2,7 @@ package org.pushapp.system;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.pushapp.PushAppSystem;
+import org.pushapp.handler.PushAppSystem;
 import org.pushapp.mapper.SkillMapper;
 import org.pushapp.mapper.UserMapper;
 import org.pushapp.model.dto.*;
@@ -10,16 +10,12 @@ import org.pushapp.model.entity.enums.MuscleGroup;
 import org.pushapp.model.entity.enums.ProgressionType;
 import org.pushapp.model.entity.enums.RequirementType;
 import org.pushapp.model.entity.enums.TrainingGroup;
-import org.pushapp.model.evaluation.EvaluationResult;
-import org.pushapp.model.dto.ExerciseResult;
-import org.pushapp.model.evaluation.UserEvaluationProgram;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.evaluation.EvaluationSession;
 import org.pushapp.model.training.TrainingSession;
 import org.pushapp.model.training.UserExerciseProgress;
-import org.pushapp.service.impl.ProgressManager;
 import org.pushapp.service.SkillService;
 import org.pushapp.service.UserService;
+import org.pushapp.service.impl.ProgressManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,7 +117,7 @@ public class PushAppSystemTest {
         for (UserExerciseProgress.SkillProgress progress : trainingSession.getTrainingExercises().getSkills()) {
             for (ProgressDto progressDto : progress.getExerciseProgress()) {
                 int repsNumber = progressDto.getCurrentValue() + 2;
-                trainingSession.submitExerciseResult(progressDto.getExercise(), new ExerciseResult(progressDto.getExercise(), repsNumber));
+                trainingSession.submitExerciseResult(new ExerciseResult(progressDto.getExercise(), repsNumber));
             }
         }
 
@@ -140,7 +136,7 @@ public class PushAppSystemTest {
         for (UserExerciseProgress.SkillProgress progress : trainingSession.getTrainingExercises().getSkills()) {
             for (ProgressDto progressDto : progress.getExerciseProgress()) {
                 int repsNumber = progressDto.getCurrentValue() + 23;
-                trainingSession.submitExerciseResult(progressDto.getExercise(), new ExerciseResult(progressDto.getExercise(), repsNumber));
+                trainingSession.submitExerciseResult(new ExerciseResult(progressDto.getExercise(), repsNumber));
             }
         }
 
@@ -152,60 +148,4 @@ public class PushAppSystemTest {
         assertTrue(pushUps.isCompleted());
         assertEquals(53, dips.getCurrentValue());
     }
-
-//    @Test
-//    public void when_userRequestedEvaluation_then_correctlyEvaluateSessionResults() {
-//        EvaluationSession evaluationSession = pushAppSystem.createEvaluationSession(user, skillsToTrain);
-//        for (UserEvaluationProgram.SkillProgression ep : evaluationSession.getExerciseProgressions().getExerciseProgression()) {
-//            int achievedReps = 7;
-//            for (int i = ep.getProgression().size() - 1; i >= 0; i--) {
-//                ExerciseDto currentExercise = ep.getProgression().get(i);
-//                int minRepsNeeded = currentExercise.getMinimalValue();
-//                if (i != 0 && minRepsNeeded > achievedReps) {
-//                    achievedReps++;
-//                } else {
-//                    ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
-//                    evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
-//                    i--;
-//                    while (i >= 0) {
-//                        currentExercise = ep.getProgression().get(i--);
-//                        evaluationSession.submitExerciseResult(currentExercise, new ExerciseResult(currentExercise, currentExercise.getRequiredValue()));
-//                    }
-//                    break;
-//                }
-//            }
-//        }
-//        EvaluationResult evaluationResult = pushAppSystem.processEvaluationSessionResult(user, evaluationSession);
-//        UserExerciseProgress userExerciseProgress = pushAppSystem.getProgressForSkills(user, skillsToTrain);
-//
-//        List<UserExerciseProgress.SkillProgress> skills = userExerciseProgress.getSkills();
-//        assertEquals(8, skills.get(0).getExerciseProgress().get(0).getCurrentValue());
-//        assertEquals(8, skills.get(1).getExerciseProgress().get(0).getCurrentValue());
-//        System.out.println(userExerciseProgress);
-//    }
-//
-//    @Test
-//    public void when_userRequestedEvaluationAndResultsAreBellowMinimal_then_assignBeginnerExercises() {
-//        EvaluationSession evaluationSession = pushAppSystem.createEvaluationSession(user, skillsToTrain);
-//        for (UserEvaluationProgram.SkillProgression ep : evaluationSession.getExerciseProgressions().getExerciseProgression()) {
-//            int achievedReps = 3;
-//            for (int i = ep.getProgression().size() - 1; i >= 0; i--) {
-//                ExerciseDto currentExercise = ep.getProgression().get(i);
-//                achievedReps++;
-//                int minRepsNeeded = currentExercise.getMinimalValue();
-//                if (i != 0 && minRepsNeeded > achievedReps) {
-//                    achievedReps++;
-//                } else {
-//                    ExerciseResult exerciseResult = new ExerciseResult(currentExercise, Math.max(achievedReps, minRepsNeeded));
-//                    evaluationSession.submitExerciseResult(currentExercise, exerciseResult);
-//                }
-//            }
-//        }
-//        EvaluationResult evaluationResult = pushAppSystem.processEvaluationSessionResult(user, evaluationSession);
-//        UserExerciseProgress userExerciseProgress = pushAppSystem.getProgressForSkills(user, skillsToTrain);
-//        List<UserExerciseProgress.SkillProgress> skills = userExerciseProgress.getSkills();
-//        assertEquals(8, skills.get(0).getExerciseProgress().get(0).getCurrentValue());
-//        assertEquals(30, skills.get(1).getExerciseProgress().get(0).getCurrentValue());
-//        System.out.println(userExerciseProgress);
-//    }
 }

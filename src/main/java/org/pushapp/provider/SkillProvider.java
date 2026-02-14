@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface SkillProvider {
 
-//    List<Skill> getAvailableSkills();
     List<Skill> getAllSkills();
     void insert(Skill skill);
     Skill getSkillById(Long skillId);

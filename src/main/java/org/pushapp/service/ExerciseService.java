@@ -12,4 +12,5 @@ public interface ExerciseService {
     ExerciseDto getBeginnerExercise(SkillDto skill);
     List<ExerciseDto> getExerciseProgression(SkillDto skill);
     ExerciseDto getNextExerciseInProgression(ExerciseDto exercise);
+    ExerciseDto getExerciseById(Long id);
 }

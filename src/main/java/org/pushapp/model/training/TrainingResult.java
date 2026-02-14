@@ -2,6 +2,7 @@ package org.pushapp.model.training;
 
 import lombok.Getter;
 import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.dto.ExerciseResult;
 import org.pushapp.model.dto.SkillDto;
 
 import java.util.List;
@@ -11,10 +12,10 @@ import java.util.Map;
 public class TrainingResult {
 
     private List<SkillDto> skills;
-    private Map<ExerciseDto, Integer> updated;
+    private List<ExerciseResult> updated;
     private List<ExerciseDto> unlocked;
 
-    public TrainingResult(Map<ExerciseDto, Integer> updated,
+    public TrainingResult(List<ExerciseResult> updated,
                           List<ExerciseDto> unlocked) {
         this.updated = updated;
         this.unlocked = unlocked;
@@ -25,13 +26,13 @@ public class TrainingResult {
         StringBuilder sb = new StringBuilder();
         sb.append("TrainingResult\n");
         sb.append("Exercises to update:\n");
-        for (var ex : updated.entrySet()) {
-            sb.append(ex.getKey().getTitle()).append(": ").append(ex.getValue()).append("\n");
+        for (var ex : updated) {
+            sb.append(ex.getExercise().getTitle()).append(": ").append(ex.getAchievedValue()).append("\n");
         }
         sb.append("Exercises to level up:\n");
-        for (var ex : updated.entrySet()) {
-            if (ex.getKey().getRequiredValue() <= ex.getValue()) {
-                sb.append(ex.getKey().getTitle()).append("\n");
+        for (var ex : updated) {
+            if (ex.getExercise().getRequiredValue() <= ex.getAchievedValue()) {
+                sb.append(ex.getExercise().getTitle()).append("\n");
             }
         }
         return sb.toString();

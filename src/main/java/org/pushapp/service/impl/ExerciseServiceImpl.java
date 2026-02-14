@@ -49,4 +49,10 @@ public class ExerciseServiceImpl implements ExerciseService {
         Exercise exercise = exerciseProvider.getHigherDifficultyExercises(skillMapper.mapExerciseDtoToEntity(exerciseDto));
         return skillMapper.mapEntityToExerciseDto(exercise);
     }
+
+    @Override
+    public ExerciseDto getExerciseById(Long id) {
+        Exercise exercise = exerciseProvider.getExerciseById(id);
+        return skillMapper.mapEntityToExerciseDto(exercise);
+    }
 }

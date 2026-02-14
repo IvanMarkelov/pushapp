@@ -3,12 +3,14 @@ package org.pushapp.service.impl;
 import org.pushapp.mapper.ProgressMapper;
 import org.pushapp.mapper.SkillMapper;
 import org.pushapp.mapper.UserMapper;
-import org.pushapp.model.dto.*;
+import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.dto.ExerciseResult;
+import org.pushapp.model.dto.SkillDto;
+import org.pushapp.model.dto.UserDto;
 import org.pushapp.model.entity.AppUser;
 import org.pushapp.model.entity.Exercise;
 import org.pushapp.model.entity.Progress;
 import org.pushapp.model.entity.Skill;
-import org.pushapp.model.evaluation.EvaluationResult;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.UserExerciseProgress;
 import org.pushapp.provider.ExerciseProvider;
@@ -23,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+// TODO it feels like training evaluation should work directly with progress manager
 @Service
 @Transactional
 public class ProgressManager implements ProgressService {
@@ -31,20 +34,17 @@ public class ProgressManager implements ProgressService {
     private final ExerciseProvider exerciseProvider;
     private final UserProvider userProvider;
     private final SkillProvider skillProvider;
-    private final SkillMapper skillMapper;
-    private final UserMapper userMapper;
     private final ProgressMapper progressMapper;
 
     public ProgressManager(ProgressProvider progressProvider,
-                           ExerciseProvider exerciseProvider, UserProvider userProvider, SkillProvider skillProvider,
-                           SkillMapper skillMapper,
-                           UserMapper userMapper, ProgressMapper progressMapper) {
+                           ExerciseProvider exerciseProvider,
+                           UserProvider userProvider,
+                           SkillProvider skillProvider,
+                           ProgressMapper progressMapper) {
         this.progressProvider = progressProvider;
         this.exerciseProvider = exerciseProvider;
         this.userProvider = userProvider;
         this.skillProvider = skillProvider;
-        this.skillMapper = skillMapper;
-        this.userMapper = userMapper;
         this.progressMapper = progressMapper;
     }
 
@@ -62,13 +62,14 @@ public class ProgressManager implements ProgressService {
 
     public void updateProgress(UserDto userDto, TrainingResult result) {
         AppUser user = userProvider.getUserById(userDto.getId());
-        for (Map.Entry<ExerciseDto, Integer> updated : result.getUpdated().entrySet()) {
-            Exercise exercise = exerciseProvider.getExerciseById(Long.valueOf(updated.getKey().getExerciseId()));
+        for (ExerciseResult updated : result.getUpdated()) {
+            String exerciseId = updated.getExercise().getExerciseId();
+            int achievedValue = updated.getAchievedValue();
+            Exercise exercise = exerciseProvider.getExerciseById(Long.valueOf(exerciseId));
             Progress progress = progressProvider.getProgressByUserAndExercise(user, exercise);
-            progress.setUser(user);
-            progress.setExercise(exercise);
-            progress.setCurrentValue(updated.getValue());
-            progress.setCompleted(updated.getValue() >= updated.getKey().getRequiredValue());
+
+            progress.setCurrentValue(achievedValue);
+            progress.setCompleted(achievedValue >= exercise.getRequiredValue());
             progress.setTotalAttempts(progress.getTotalAttempts() + 1);
             progress.setLastAttempted(LocalDate.now());
             progressProvider.updateProgress(progress);
@@ -80,25 +81,6 @@ public class ProgressManager implements ProgressService {
             Exercise exerciseById = exerciseProvider.getExerciseById(Long.valueOf(unlocked.getExerciseId()));
             progress.setExercise(exerciseById);
             progress.setCurrentValue(unlocked.getMinimalValue());
-            progressProvider.addProgress(progress);
-        }
-    }
-
-    public void addEvaluationResults(UserDto user, EvaluationResult result) {
-        AppUser appUser = userProvider.getUserById(user.getId());
-
-        for (SkillDto skillDto : result.getSkills()) {
-            progressProvider.deleteProgressForSkill(appUser, skillMapper.mapSkillDtoToEntity(skillDto));
-        }
-
-        for (Map.Entry<ExerciseDto, Integer> updated : result.getUpdated().entrySet()) {
-            Progress progress = new Progress();
-            progress.setUser(appUser);
-            Exercise exerciseById = exerciseProvider.getExerciseById(Long.valueOf(updated.getKey().getExerciseId()));
-            progress.setExercise(exerciseById);
-            progress.setCurrentValue(updated.getValue());
-            progress.setCompleted(updated.getValue() >= updated.getKey().getRequiredValue());
-            progress.setLastAttempted(LocalDate.now());
             progressProvider.addProgress(progress);
         }
     }

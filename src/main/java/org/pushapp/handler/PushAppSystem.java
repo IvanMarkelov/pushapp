@@ -1,10 +1,9 @@
-package org.pushapp;
+package org.pushapp.handler;
 
-import org.pushapp.model.dto.*;
-import org.pushapp.model.evaluation.EvaluationResult;
-import org.pushapp.model.evaluation.UserEvaluationProgram;
+import org.pushapp.model.dto.ExerciseDto;
+import org.pushapp.model.dto.SkillDto;
+import org.pushapp.model.dto.UserDto;
 import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.evaluation.EvaluationSession;
 import org.pushapp.model.training.TrainingSession;
 import org.pushapp.model.training.UserExerciseProgress;
 import org.pushapp.service.ExerciseService;
@@ -43,24 +42,10 @@ public class PushAppSystem {
         return trainingService.generateTrainingSession(user, progress);
     }
 
-    public EvaluationSession createEvaluationSession(UserDto user, List<SkillDto> skills) {
-        UserEvaluationProgram evaluationProgram = new UserEvaluationProgram();
-        for (SkillDto skill : skills) {
-            evaluationProgram.addProgression(skill, exerciseService.getExerciseProgression(skill));
-        }
-        return trainingService.generateEvaluationSession(user, evaluationProgram);
-    }
-
     public TrainingResult processTrainingSessionResults(UserDto user, TrainingSession trainingSession) {
         TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSession);
         progressService.updateProgress(user, trainingResult);
         return trainingResult;
-    }
-
-    public EvaluationResult processEvaluationSessionResult(UserDto user, EvaluationSession trainingSession) {
-        EvaluationResult evaluationResult = trainingService.submitEvaluationResult(trainingSession);
-        progressService.addEvaluationResults(user, evaluationResult);
-        return evaluationResult;
     }
 
     public UserExerciseProgress getProgressForSkills(UserDto user, List<SkillDto> skills) {
