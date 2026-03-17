@@ -84,4 +84,13 @@ public class ProgressProviderImpl implements ProgressProvider {
                 .setParameter(2, skill.getSkillId())
                 .getResultList();
     }
+
+    @Override
+    public List<Progress> getAllProgress(AppUser user) {
+        return entityManager.createQuery("SELECT p FROM Progress p " +
+                        "JOIN Exercise e ON p.exercise.id = e.id " +
+                        "WHERE p.user.id = ?1", Progress.class)
+                .setParameter(1, user.getUserId())
+                .getResultList();
+    }
 }

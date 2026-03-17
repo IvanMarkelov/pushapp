@@ -1,4 +1,5 @@
 # App
+Java backend part of the application (Java, Spring Boot, Hibernate)
 ## Functional Requirements
 App contains several different skills (such as push-ups, sit-ups, pull-ups),
 each skill contains a progression of levels of difficulty.

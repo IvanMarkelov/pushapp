@@ -6,7 +6,6 @@ import org.pushapp.model.dto.ExerciseResult;
 import org.pushapp.model.dto.SkillDto;
 
 import java.util.List;
-import java.util.Map;
 
 @Getter
 public class TrainingResult {
@@ -31,7 +30,7 @@ public class TrainingResult {
         }
         sb.append("Exercises to level up:\n");
         for (var ex : updated) {
-            if (ex.getExercise().getRequiredValue() <= ex.getAchievedValue()) {
+            if (ex.getExercise().getRecommendedAmount() <= ex.getAchievedValue()) {
                 sb.append(ex.getExercise().getTitle()).append("\n");
             }
         }

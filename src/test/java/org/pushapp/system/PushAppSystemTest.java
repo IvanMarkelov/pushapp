@@ -10,9 +10,7 @@ import org.pushapp.model.entity.enums.MuscleGroup;
 import org.pushapp.model.entity.enums.ProgressionType;
 import org.pushapp.model.entity.enums.RequirementType;
 import org.pushapp.model.entity.enums.TrainingGroup;
-import org.pushapp.model.training.TrainingResult;
-import org.pushapp.model.training.TrainingSession;
-import org.pushapp.model.training.UserExerciseProgress;
+import org.pushapp.model.training.*;
 import org.pushapp.service.SkillService;
 import org.pushapp.service.UserService;
 import org.pushapp.service.impl.ProgressManager;
@@ -20,7 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,10 +68,10 @@ public class PushAppSystemTest {
         pushUps.addExercise(wallPushUps, kneePushUps, standardPushUps);
 
         ExerciseDto assistedHoldOnBars = new PhysicalExerciseDto(ProgressionType.MAIN,
-                "Assisted Hold On Bars", "Assisted Hold On Bars", 3, RequirementType.TIME, 30, 60,
+                "Assisted Hold On Bars", "Assisted Hold On Bars", 3, RequirementType.SEC, 30, 60,
                 1, TrainingGroup.STRENGTH, List.of(MuscleGroup.BACK, MuscleGroup.TRICEPS), false);
         ExerciseDto holdOnBars = new PhysicalExerciseDto(ProgressionType.MAIN,
-                "Hold On Bars", "Hold On Bars", 3, RequirementType.TIME, 30, 60,
+                "Hold On Bars", "Hold On Bars", 3, RequirementType.SEC, 30, 60,
                 2, TrainingGroup.STRENGTH, List.of(MuscleGroup.BACK, MuscleGroup.TRICEPS), false);
         ExerciseDto assistedDips = new PhysicalExerciseDto(ProgressionType.MAIN,
                 "Assisted Dips", "Assisted Dips", 3, RequirementType.REPS, 8, 16,
@@ -107,21 +107,24 @@ public class PushAppSystemTest {
     @Test
     public void when_userRequestedTrainingSession_then_generateTrainingSession() {
         TrainingSession trainingSession = pushAppSystem.createTrainingSession(user, skillsToTrain);
-        UserExerciseProgress trainingExercises = trainingSession.getTrainingExercises();
-        assertEquals(2, trainingExercises.getSkills().size());
+        List<SkillDto> skills = trainingSession.getSkills();
+        assertEquals(2, skills.size());
     }
 
     @Test
     public void when_userFinishedTrainingSession_then_updateUserProgress() {
         TrainingSession trainingSession = pushAppSystem.createTrainingSession(user, skillsToTrain);
-        for (UserExerciseProgress.SkillProgress progress : trainingSession.getTrainingExercises().getSkills()) {
-            for (ProgressDto progressDto : progress.getExerciseProgress()) {
-                int repsNumber = progressDto.getCurrentValue() + 2;
-                trainingSession.submitExerciseResult(new ExerciseResult(progressDto.getExercise(), repsNumber));
+        Map<String, Integer> exerciseResults = new HashMap<>();
+        TrainingSubmission trainingSubmission = new TrainingSubmission(trainingSession.getSessionId(),
+                trainingSession.getUser(), exerciseResults);
+        for (TrainingStage ts : trainingSession.getStages()) {
+            for (ExerciseDto ex : ts.exercises()) {
+                int repsNumber = ex.getCurrentAmount() + 2;
+                trainingSubmission.submitExerciseResult(ex.getExerciseId(), repsNumber);
             }
         }
 
-        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, trainingSession);
+        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, trainingSubmission);
         UserExerciseProgress userExerciseProgress = pushAppSystem.getProgressForSkills(user, skillsToTrain);
         ProgressDto pushUps = userExerciseProgress.getSkills().get(0).getExerciseProgress().get(0);
         ProgressDto dips = userExerciseProgress.getSkills().get(1).getExerciseProgress().get(0);
@@ -133,14 +136,17 @@ public class PushAppSystemTest {
     @Test
     public void when_userFinishedTrainingSessionAndLeveledUpSkill_then_updateUserProgressAndChangeActiveExercise() {
         TrainingSession trainingSession = pushAppSystem.createTrainingSession(user, skillsToTrain);
-        for (UserExerciseProgress.SkillProgress progress : trainingSession.getTrainingExercises().getSkills()) {
-            for (ProgressDto progressDto : progress.getExerciseProgress()) {
-                int repsNumber = progressDto.getCurrentValue() + 23;
-                trainingSession.submitExerciseResult(new ExerciseResult(progressDto.getExercise(), repsNumber));
+        Map<String, Integer> exerciseResults = new HashMap<>();
+        TrainingSubmission trainingSubmission = new TrainingSubmission(trainingSession.getSessionId(),
+                trainingSession.getUser(), exerciseResults);
+        for (TrainingStage ts : trainingSession.getStages()) {
+            for (ExerciseDto ex : ts.exercises()) {
+                int repsNumber = ex.getCurrentAmount() + 23;
+                trainingSubmission.submitExerciseResult(ex.getExerciseId(), repsNumber);
             }
         }
 
-        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, trainingSession);
+        TrainingResult trainingResult = pushAppSystem.processTrainingSessionResults(user, trainingSubmission);
         UserExerciseProgress userExerciseProgress = pushAppSystem.getProgressForSkills(user, skillsToTrain);
         ProgressDto pushUps = userExerciseProgress.getSkills().get(0).getExerciseProgress().get(0);
         ProgressDto dips = userExerciseProgress.getSkills().get(1).getExerciseProgress().get(0);

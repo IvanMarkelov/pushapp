@@ -3,6 +3,7 @@ package org.pushapp.service;
 import org.pushapp.model.dto.UserDto;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.TrainingSubmission;
 import org.pushapp.model.training.UserExerciseProgress;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class TrainingService {
         return generator.generateTrainingSession(user, activeExercisesStats);
     }
 
-    public TrainingResult submitTrainingSession(TrainingSession trainingSession) {
-        return evaluator.evaluateTrainingSession(trainingSession);
+    public TrainingResult submitTrainingSession(TrainingSubmission trainingSubmission) {
+        return evaluator.evaluateTrainingSession(trainingSubmission);
     }
 }

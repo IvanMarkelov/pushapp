@@ -14,4 +14,5 @@ public interface ProgressService {
     void updateProgress(UserDto userDto, TrainingResult result);
     UserExerciseProgress getProgressForSkills(UserDto userDto, List<SkillDto> skills);
     UserExerciseProgress getProgressOnActiveExercises(UserDto user, List<SkillDto> skills);
+    UserExerciseProgress getProgressForUser(UserDto user);
 }

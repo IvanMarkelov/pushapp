@@ -48,7 +48,7 @@ public class SkillServiceTest {
         SkillDto skill2 = new SkillDto("Dips");
         List<ExerciseDto> list2 = new ArrayList<>();
         ExerciseDto exercise2 = new PhysicalExerciseDto(ProgressionType.MAIN, "Assisted Hold", "Assisted Hold",
-                3, RequirementType.TIME, 30, 60,
+                3, RequirementType.SEC, 30, 60,
                 1, TrainingGroup.STRENGTH, List.of(MuscleGroup.CHEST), false);
         list2.add(exercise2);
         skill2.setExercises(list2);

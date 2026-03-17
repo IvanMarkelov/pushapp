@@ -6,6 +6,7 @@ import org.pushapp.model.dto.SkillDto;
 import org.pushapp.model.dto.UserDto;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.TrainingSubmission;
 import org.pushapp.model.training.UserExerciseProgress;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,12 +36,17 @@ public class PushAppController {
     }
 
     @PostMapping(value = "/processTrainingSession")
-    public TrainingResult processTrainingSession(@RequestBody TrainingSession session) {
+    public TrainingResult processTrainingSession(@RequestBody TrainingSubmission session) {
         return pushAppSystem.processTrainingSessionResults(session.getUser(), session);
     }
 
     @PostMapping(value = "/getProgress")
     public UserExerciseProgress getProgress(@RequestBody PushAppRequest rq) {
         return pushAppSystem.getProgressForSkills(rq.getUser(), rq.getSkills());
+    }
+
+    @PostMapping(value = "/userSkills")
+    public List<SkillDto> getUserSkills(@RequestBody PushAppRequest rq) {
+        return pushAppSystem.getUserSkills(rq.getUser());
     }
 }

@@ -27,26 +27,28 @@ public abstract class ExerciseDto implements Serializable {
     private ProgressionType progressionType;
     private String title;
     private String description;
-    private int setsAmount;
+    private int sets;
     private RequirementType requirementType;
-    private int minimalValue;
-    private int requiredValue;
+    private int minimalAmount;
+    private int currentAmount;
+    private int recommendedAmount;
+    private boolean isTwoSided;
     private int difficultyOrder;
 
     public ExerciseDto() {
     }
 
     public ExerciseDto(ProgressionType progressionType,
-                       String title, String description, int setsAmount,
-                       RequirementType requirementType, int minimalValue, int requiredValue,
+                       String title, String description, int sets,
+                       RequirementType requirementType, int minimalAmount, int recommendedAmount,
                        int difficultyOrder) {
         this.progressionType = progressionType;
         this.title = title;
         this.description = description;
-        this.setsAmount = setsAmount;
+        this.sets = sets;
         this.requirementType = requirementType;
-        this.minimalValue = minimalValue;
-        this.requiredValue = requiredValue;
+        this.minimalAmount = minimalAmount;
+        this.recommendedAmount = recommendedAmount;
         this.difficultyOrder = difficultyOrder;
     }
 }

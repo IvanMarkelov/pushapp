@@ -42,10 +42,10 @@ public class SkillMapper {
         dto.setProgressionType(entity.getProgressionType());
         dto.setTitle(entity.getTitle());
         dto.setDescription(entity.getDescription());
-        dto.setSetsAmount(entity.getSetsAmount());
+        dto.setSets(entity.getSetsAmount());
         dto.setRequirementType(entity.getRequirementType());
-        dto.setMinimalValue(entity.getMinimalValue());
-        dto.setRequiredValue(entity.getRequiredValue());
+        dto.setMinimalAmount(entity.getMinimalValue());
+        dto.setRecommendedAmount(entity.getRequiredValue());
         dto.setDifficultyOrder(entity.getDifficultyOrder());
         return dto;
     }
@@ -56,10 +56,10 @@ public class SkillMapper {
         exercise.setProgressionType(dto.getProgressionType());
         exercise.setTitle(dto.getTitle());
         exercise.setDescription(dto.getDescription());
-        exercise.setSetsAmount(dto.getSetsAmount());
+        exercise.setSetsAmount(dto.getSets());
         exercise.setRequirementType(dto.getRequirementType());
-        exercise.setMinimalValue(dto.getMinimalValue());
-        exercise.setRequiredValue(dto.getRequiredValue());
+        exercise.setMinimalValue(dto.getMinimalAmount());
+        exercise.setRequiredValue(dto.getRecommendedAmount());
         exercise.setDifficultyOrder(dto.getDifficultyOrder());
         return exercise;
     }

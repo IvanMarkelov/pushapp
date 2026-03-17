@@ -5,6 +5,7 @@ import org.pushapp.model.dto.SkillDto;
 import org.pushapp.model.dto.UserDto;
 import org.pushapp.model.training.TrainingResult;
 import org.pushapp.model.training.TrainingSession;
+import org.pushapp.model.training.TrainingSubmission;
 import org.pushapp.model.training.UserExerciseProgress;
 import org.pushapp.service.ExerciseService;
 import org.pushapp.service.ProgressService;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PushAppSystem {
@@ -42,13 +44,22 @@ public class PushAppSystem {
         return trainingService.generateTrainingSession(user, progress);
     }
 
-    public TrainingResult processTrainingSessionResults(UserDto user, TrainingSession trainingSession) {
-        TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSession);
+    public TrainingResult processTrainingSessionResults(UserDto user,
+                                                        TrainingSubmission trainingSubmission) {
+        TrainingResult trainingResult = trainingService.submitTrainingSession(trainingSubmission);
         progressService.updateProgress(user, trainingResult);
         return trainingResult;
     }
 
     public UserExerciseProgress getProgressForSkills(UserDto user, List<SkillDto> skills) {
         return progressService.getProgressForSkills(user, skills);
+    }
+
+    public List<SkillDto> getUserSkills(UserDto user) {
+        UserExerciseProgress progressForUser = progressService.getProgressForUser(user);
+        return progressForUser.getSkills()
+                .stream()
+                .map(UserExerciseProgress.SkillProgress::getSkill)
+                .collect(Collectors.toList());
     }
 }

@@ -18,4 +18,5 @@ public interface ProgressProvider {
     Progress getProgressByUserAndExercise(AppUser user, Exercise exercise);
     Progress getProgressOnActiveExercises(AppUser user, Skill skill);
     List<Progress> getProgressOnSkill(AppUser user, Skill skill);
+    List<Progress> getAllProgress(AppUser user);
 }

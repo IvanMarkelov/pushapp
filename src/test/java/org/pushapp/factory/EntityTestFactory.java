@@ -24,7 +24,7 @@ public class EntityTestFactory {
         Skill dips = new Skill();
         dips.setName("Dips");
         Exercise exercise2 = new PhysicalExercise(dips, ProgressionType.MAIN, "Assisted Hold On Bars", "Assisted Hold On Bars",
-                3, RequirementType.TIME, 30, 60,
+                3, RequirementType.SEC, 30, 60,
                 1, TrainingGroup.STRENGTH, List.of(MuscleGroup.TRICEPS), false);
         dips.addExercise(exercise2);
         return dips;
